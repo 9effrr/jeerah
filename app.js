@@ -438,9 +438,9 @@ function camWho(vis,w){
   const v=vis.filter(x=>x.t===w.t&&x.by!==w.by),sab=shuffle(v.filter(x=>x.sab)).slice(0,1);
   return shuffle(v.filter(x=>!x.sab).concat(sab)).map(x=>x.by);
 }
-function camCard(c){
+function camCard(c,pub){
   const w=P(c.t),who=c.who.map(P);
-  return '<div class="cam"><span class="kicker">'+tg('camTitle',P(c.by).g)+'</span>'+
+  return '<div class="cam"><span class="kicker">'+(pub?t('camPub'):tg('camTitle',P(c.by).g))+'</span>'+
     (who.length?'<b>'+t('camSeen',{name:esc(w.name)})+'</b>'+mateTiles(who,true):'<b>'+t('camNone',{name:esc(w.name)})+'</b>')+'</div>';
 }
 function resolveNight(){
@@ -467,7 +467,7 @@ function morning(){
   const w=checkWin();
   show('day',
     '<div class="scene">'+topbar()+'<img src="assets/scene/lift-morning.webp" alt="" style="object-position:50% 80%"></div>'+
-    '<div class="after-scene"><h1>'+t('mornTitle')+'</h1><div class="report">'+items+'</div></div>'+
+    '<div class="after-scene"><h1>'+t('mornTitle')+'</h1><div class="report">'+items+(g.cam?'<div class="item" style="animation-delay:'+(0.25+g.report.length*0.5)+'s">'+camCard(g.cam,true)+'</div>':'')+'</div></div>'+
     '<div class="foot"><button class="btn" data-act="'+(w?'end':'council')+'">'+t(w?'cont':'toCouncil')+'</button></div>');
   vo('voMorning');
 }
@@ -505,8 +505,7 @@ function voteTurn(i){
   const p=P(order[i]);
   doors(p,'hintVote',()=>view(()=>{
     S.cg=p.g;
-    const cam=g.cam&&g.cam.by===p.id?camCard(g.cam):'';
-    picker({theme:'day',head:'<p class="kicker" style="margin-bottom:8px">'+esc(p.name)+' · '+t('hintVote')+'</p>'+cam,
+    picker({theme:'day',head:'<p class="kicker" style="margin-bottom:8px">'+esc(p.name)+' · '+t('hintVote')+'</p>',
       title:t('voteQ'),options:opts(x=>x.id!==p.id&&x.id!==g.immune),skip:t('abstain'),
       onSkip:()=>voteTurn(i+1),onConfirm:id=>{g.votes[id]=(g.votes[id]||0)+1;voteTurn(i+1)}});
   }));
