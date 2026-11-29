@@ -199,3 +199,13 @@ button:focus-visible{outline:calc(.35*var(--u)) solid var(--accent);outline-offs
 
 .opt.off .txt{opacity:.5}
 .opt .txt span.warn{color:var(--accent)}
+/* elevator display */
+.ledp{display:inline-flex;align-items:center;justify-content:center;background:#0B0908;border-radius:calc(1.1*var(--u));box-shadow:0 0 0 calc(.3*var(--u)) #5E5B56;padding:0 calc(1.4*var(--u));height:calc(4.4*var(--u));box-sizing:border-box}
+.led{display:inline-flex;align-items:center;gap:calc(var(--d)*1.6);direction:ltr}
+.lg{display:grid;grid-template-columns:repeat(var(--c),var(--d));gap:var(--g)}
+.lg i{display:block;width:var(--d);height:var(--d);border-radius:50%;background:#2A0E0C}
+.lg i.on{background:#FF3B30;box-shadow:0 0 calc(var(--d)*.9) rgba(255,59,48,.9)}
+.ledp.big{height:auto;padding:calc(2.6*var(--u)) calc(3.2*var(--u));border-radius:calc(2*var(--u));box-shadow:0 0 0 calc(.6*var(--u)) #5E5B56}
+.ledp.low .lg i.on{animation:ledblink 1s steps(2,jump-none) infinite}
+@keyframes ledblink{50%{opacity:.25}}
+.clockwrap{display:flex;justify-content:center;margin:calc(1*var(--u)) 0 calc(3*var(--u))}

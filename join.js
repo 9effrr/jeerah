@@ -51,11 +51,12 @@ function show(theme,html,key){
 }
 function floor(st){
   const ph=st.phase;
-  if(ph==='lobby')return '<span class="floor">'+t('p_lobby')+'</span>';
-  if(ph==='roles')return '<span class="floor">'+t('dealFloor')+'</span>';
-  if(ph==='end')return '<span class="floor">'+t('endFloor')+'</span>';
-  if(ph==='night')return '<span class="floor">'+I.down+'<span>'+t('nightFloor',{n:num(st.round)})+'</span></span>';
-  return '<span class="floor">'+I.up+'<span>'+t('dayFloor',{n:num(st.round)})+'</span></span>';
+  const L=(sym,txt)=>LED.panel(sym,{d:'3px',g:'1px',label:txt});
+  if(ph==='lobby')return L('G',t('p_lobby'));
+  if(ph==='roles')return L('G',t('dealFloor'));
+  if(ph==='end')return L('R',t('endFloor'));
+  if(ph==='night')return L('v'+st.round,t('nightFloor',{n:num(st.round)}));
+  return L('^'+st.round,t('dayFloor',{n:num(st.round)}));
 }
 function top(st){
   const me=st.me;
@@ -154,7 +155,7 @@ function pubV(st){
     h='<h1>'+t('mornTitle')+'</h1>'+camCard(st)+(p.report||[]).map((r,i)=>'<div class="rep" style="animation-delay:'+(.2+i*.5)+'s">'+(r.role?'<img src="'+art(r.role,r.g,'face')+'" alt="">':'')+
       '<div><p>'+(r.name?tg(r.k,r.g,{name:esc(r.name)}):t(r.k))+'</p>'+(r.role?'<p class="small">'+tg('was',r.g,{role:'<b style="color:'+teamCol(r.role)+'">'+rn(r.role,r.g)+'</b>'})+'</p>':'')+'</div></div>').join('');
   }else if(ph==='council'){
-    h='<h1>'+t('councilTitle')+'</h1><p class="lead">'+t('councilLead')+'</p>'+camCard(st)+(p.timer?'<div class="clockp" id="clock">'+fmt(left(p))+'</div>':'')+cards(p.players||[]);
+    h='<h1>'+t('councilTitle')+'</h1><p class="lead">'+t('councilLead')+'</p>'+camCard(st)+(p.timer?'<div class="stack center mt16">'+clockHTML(left(p))+'</div>':'')+cards(p.players||[]);
   }else if(ph==='tally'){
     h='<h1>'+t('tallyTitle')+'</h1>'+((p.rows||[]).length?'<div class="tallyp">'+p.rows.map((r,i)=>'<div class="trow'+(r.top&&!p.tied?' top':'')+'" style="animation-delay:'+(.2+i*.25)+'s">'+av(r)+'<span class="nm">'+esc(r.name)+'</span><span class="dots">'+Array(r.n).fill('<i></i>').join('')+'</span><b>'+num(r.n)+'</b></div>').join('')+'</div>':'<p class="lead">'+t('noVotes')+'</p>');
   }else if(ph==='verdict'||ph==='solid'){
@@ -167,8 +168,9 @@ function pubV(st){
   }
   show(theme,top(st)+h+note+ctl(st),'pub'+ph+st.round+(p.by?1:0)+(st.cam?'c':''));
 }
+function clockHTML(s){return LED.panel(fmt(s),{d:'6px',g:'2px',cls:'big'+(s<=10?' low':''),id:'clock',label:fmt(s)})}
 function left(p){return Math.max(0,p.paused?p.left:p.left-Math.floor((Date.now()-S.at)/1000))}
-setInterval(()=>{const st=S.state;if(!st||st.phase!=='council'||!st.pub||!st.pub.timer)return;const c=document.getElementById('clock');if(c){const l=left(st.pub);c.textContent=fmt(l);c.classList.toggle('low',l<=10)}},500);
+setInterval(()=>{const st=S.state;if(!st||st.phase!=='council'||!st.pub||!st.pub.timer)return;const c=document.getElementById('clock');if(c){const l=left(st.pub);const q=c.querySelector('.led');if(!q||q.getAttribute('aria-label')!==fmt(l))c.innerHTML=LED.html(fmt(l),{d:'6px',g:'2px',label:fmt(l)}),c.classList.toggle('low',l<=10)}},500);
 function rolesV(st){
   const me=st.me,team=ROLES[me.role].team;
   if(st.ready&&st.solo)return pubV(st);
@@ -189,7 +191,7 @@ function rolesV(st){
 function bigIcon(svg){return '<span class="bigic">'+svg+'</span>'}
 function me_(st){const me=st.me;return '<div class="me"><span class="face"><img src="'+art(me.role,me.g,'face')+'" alt=""></span><div class="txt"><span class="small">'+esc(me.name)+'</span><b>'+t('youAre',{role:rn(me.role,me.g)})+'</b></div></div>'}
 function rowsOf(options,selected){
-  return '<div class="list mt16">'+options.map(o=>'<button class="row'+(o.off?' off':'')+(selected===o.pid?' sel':'')+'" data-act="pick" data-id="'+o.pid+'"><span class="name">'+esc(o.name)+'</span>'+(o.sab?'<span class="sabtag">'+t('sabTag')+'</span>':o.off?'<span class="note">'+t(o.gw?'guardNote':'fixNote')+'</span>':'')+'<span class="tick">'+I.check+'</span></button>').join('')+'</div>';
+  return '<div class="list mt16">'+options.map((o,i)=>'<button class="row'+(o.off?' off':'')+(selected===o.pid?' sel':'')+'" data-act="pick" data-id="'+o.pid+'"><span class="fb">'+num(i+1)+'</span><span class="name">'+esc(o.name)+'</span>'+(o.sab?'<span class="sabtag">'+t('sabTag')+'</span>':o.off?'<span class="note">'+t(o.gw?'guardNote':'fixNote')+'</span>':'')+'<span class="tick">'+I.check+'</span></button>').join('')+'</div>';
 }
 function taskV(st){
   const k=st.kind,me=st.me;

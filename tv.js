@@ -280,11 +280,12 @@ function badge(p,extra){
 }
 function floorChip(){
   const ph=G.phase;
-  if(ph==='lobby')return '<span class="floor">'+t('p_lobby')+'</span>';
-  if(ph==='roles')return '<span class="floor">'+t('dealFloor')+'</span>';
-  if(ph==='end')return '<span class="floor">'+t('endFloor')+'</span>';
-  if(ph==='night')return '<span class="floor">'+I.down+t('nightFloor',{n:num(G.round)})+'</span>';
-  return '<span class="floor">'+I.up+t('dayFloor',{n:num(G.round)})+'</span>';
+  const L=(sym,txt)=>LED.panel(sym,{d:'calc(.42*var(--u))',g:'calc(.14*var(--u))',label:txt});
+  if(ph==='lobby')return L('G',t('p_lobby'));
+  if(ph==='roles')return L('G',t('dealFloor'));
+  if(ph==='end')return L('R',t('endFloor'));
+  if(ph==='night')return L('v'+G.round,t('nightFloor',{n:num(G.round)}));
+  return L('^'+G.round,t('dayFloor',{n:num(G.round)}));
 }
 function bar(){
   return '<header class="tvbar"><div class="brand"><button class="backb" data-act="exit">'+I.back+'<span>'+t(G.phase==='lobby'?'back':'p_exit')+'</span></button><span class="mark"></span>'+floorChip()+'</div>'+
@@ -341,7 +342,7 @@ function rolesV(){
 }
 function nightV(){
   const a=alive(),done=a.filter(p=>G.night.acted[p.pid]).length;
-  return '<section class="stagev scene">'+'<img class="bgimg dark" src="assets/scene/window-peek.webp" alt="">'+bar()+
+  return '<section class="stagev scene">'+'<img class="bgimg dark" src="assets/scene/lift-night.webp" alt="">'+bar()+
     '<div class="head"><h1>'+t('eveTitle')+'</h1><p>'+t('p_nightLead')+'</p></div>'+
     '<div class="tiles big">'+a.map(p=>badge(p,G.night.acted[p.pid]?'done':'')).join('')+'</div>'+
     '<div class="act"><span class="hint">'+num(done)+' / '+num(a.length)+'</span>'+primaryBtn()+'</div></section>';
@@ -352,13 +353,14 @@ function morningV(){
       (p&&!r.plain?'<img class="rb" src="'+art(p.role,p.g,'bust')+'" alt="">':'')+
       '<div><p>'+(p?tg(r.k,p.g,{name:esc(p.name)}):t(r.k))+'</p>'+(p&&!r.plain?'<p class="sub">'+tg('was',p.g,{role:'<b style="color:'+teamCol(p.role)+'">'+rn(p.role,p.g)+'</b>'})+'</p>':'')+'</div></div>'}).join('');
   return '<section class="split">'+
-    '<div class="pic"><img src="assets/scene/window-elder.webp" alt=""></div>'+
+    '<div class="pic"><img src="assets/scene/lift-morning.webp" alt=""></div>'+
     '<div class="side">'+bar()+'<div class="head"><h1>'+t('mornTitle')+'</h1></div><div class="report">'+items+'</div><div class="act">'+primaryBtn()+'</div></div></section>';
 }
+function tvClock(s){return LED.panel(fmt(s),{d:'calc(1.5*var(--u))',g:'calc(.45*var(--u))',cls:'big'+(s<=10?' low':''),id:'clock',label:fmt(s)})}
 function councilV(){
   const a=alive();
   return '<section class="stagev">'+bar()+'<div class="head"><h1>'+t('councilTitle')+'</h1><p>'+t('councilLead')+'</p></div>'+
-    (UI.cfg.timer?'<div class="clock" id="clock">'+fmt(G.left)+'</div><div class="clockctl"><button class="chip" data-act="pause">'+t(G.paused?'resume':'pause')+'</button><button class="chip" data-act="plus30">'+t('plus30')+'</button></div>':'')+
+    (UI.cfg.timer?'<div class="clockwrap">'+tvClock(G.left)+'</div><div class="clockctl"><button class="chip" data-act="pause">'+t(G.paused?'resume':'pause')+'</button><button class="chip" data-act="plus30">'+t('plus30')+'</button></div>':'')+
     '<div class="tiles">'+a.map(p=>badge(p,p.pid===G.immune?'shield':'')).join('')+'</div>'+
     '<div class="act">'+primaryBtn()+'</div></section>';
 }
@@ -409,7 +411,7 @@ function cfgSheet(){
 /* ---------- timer ---------- */
 setInterval(()=>{
   if(!G||G.phase!=='council'||!UI.cfg.timer||G.paused)return;
-  if(G.left>0){G.left--;const c=document.getElementById('clock');if(c){c.textContent=fmt(G.left);c.classList.toggle('low',G.left<=10)}if(G.left===0)snd('alarm',.5)}
+  if(G.left>0){G.left--;const c=document.getElementById('clock');if(c)c.outerHTML=tvClock(G.left);if(G.left===0)snd('alarm',.5)}
 },1000);
 
 /* ---------- actions ---------- */

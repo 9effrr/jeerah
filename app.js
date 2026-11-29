@@ -100,12 +100,12 @@ function show(theme,html,cls,keep){
 function view(fn){S.cur=fn;S.cg=null;fn();Back.sync()}
 function floor(){
   const g=S.game;if(!g)return '';
-  let txt,ic;
-  if(g.phase==='deal'){txt=t('dealFloor');ic=''}
-  else if(g.phase==='night'){txt=t('nightFloor',{n:num(g.round)});ic=I.down}
-  else if(g.phase==='end'){txt=t('endFloor');ic=''}
-  else{txt=t('dayFloor',{n:num(g.round)});ic=I.up}
-  return '<span class="floor">'+ic+'<span>'+txt+'</span></span>';
+  let txt,sym;
+  if(g.phase==='deal'){txt=t('dealFloor');sym='G'}
+  else if(g.phase==='night'){txt=t('nightFloor',{n:num(g.round)});sym='v'+g.round}
+  else if(g.phase==='end'){txt=t('endFloor');sym='R'}
+  else{txt=t('dayFloor',{n:num(g.round)});sym='^'+g.round}
+  return LED.panel(sym,{d:'3px',g:'1px',label:txt});
 }
 function topbar(){
   return '<header class="top"><span class="side"></span>'+floor()+
@@ -165,13 +165,13 @@ function home(){
 }
 function enterV(){
   const b=(r,g)=>'<img src="'+art(r,g,'bust')+'" alt="">';
-  const tile=(cls,act,href,k,art)=>'<button class="pmode '+cls+'" data-act="'+act+'"'+(href?' data-href="'+href+'"':'')+'>'+
-    '<span class="mtx"><b>'+t(k)+'</b><span>'+t(k+'D')+'</span></span><span class="mart">'+art+'</span></button>';
+  const tile=(cls,act,href,k,art,n)=>'<button class="pmode '+cls+'" data-act="'+act+'"'+(href?' data-href="'+href+'"':'')+'>'+
+    '<span class="mtx"><span class="fb">'+n+'</span><b>'+t(k)+'</b><span>'+t(k+'D')+'</span></span><span class="mart">'+art+'</span></button>';
   show('night',backBar()+'<h1 class="mt8">'+t('p_modeTitle')+'</h1>'+
     '<div class="pmodes">'+
-      tile('one','to-setup','','m_one',b('smart','m'))+
-      tile('each','go','join.html','m_each','<span class="duo">'+b('resident','m')+b('smart','f')+'</span>')+
-      tile('tv','go','tv.html','m_tv','<span class="tvset"><img src="assets/scene/cover.webp" alt=""></span>')+
+      tile('one','to-setup','','m_one',b('smart','m'),1)+
+      tile('each','go','join.html','m_each','<span class="duo">'+b('resident','m')+b('smart','f')+'</span>',2)+
+      tile('tv','go','tv.html','m_tv','<span class="tvset"><img src="assets/scene/cover.webp" alt=""></span>',3)+
     '</div>');
 }
 function backBar(title){
@@ -346,7 +346,7 @@ function evening(){
   const g=S.game;g.phase='night';g.immune=null;
   g.night={order:alive().map(p=>p.id),sabVotes:[],protect:null,kill:null,writ:null,watch:null,vis:[]};g.cam=null;
   show('night',
-    '<div class="scene dark">'+topbar()+'<img src="assets/scene/window-peek.webp" alt=""></div>'+
+    '<div class="scene dark">'+topbar()+'<img src="assets/scene/lift-night.webp" alt=""></div>'+
     '<div class="after-scene stack g12"><h1>'+t('eveTitle')+'</h1><p class="lead">'+t('eveLead')+'</p></div>'+
     '<div class="foot"><button class="btn" data-act="night-start">'+t('eveBtn')+'</button></div>');
   vo(g.round===1?'voEvening':'voPostEvening');music(true);
@@ -366,8 +366,8 @@ function mateTiles(list,bare){
 function sabTag(){return '<span class="sabtag">'+t('sabTag')+'</span>'}
 function picker(o){
   S.pick={sel:null,onConfirm:o.onConfirm,onSkip:o.onSkip};
-  const rows=o.options.map(x=>'<button class="row '+(x.off?'off':'')+'" data-act="pick" data-id="'+x.id+'">'+
-    '<span class="name">'+esc(x.name)+'</span>'+(x.note?'<span class="note">'+x.note+'</span>':'')+
+  const rows=o.options.map((x,i)=>'<button class="row '+(x.off?'off':'')+'" data-act="pick" data-id="'+x.id+'">'+
+    '<span class="fb">'+num(i+1)+'</span><span class="name">'+esc(x.name)+'</span>'+(x.note?'<span class="note">'+x.note+'</span>':'')+
     '<span class="tick">'+I.check+'</span></button>').join('');
   show(o.theme,topbar()+(o.head||'')+
     '<h2 class="pick-title">'+o.title+'</h2>'+(o.sub?'<p class="small">'+o.sub+'</p>':'')+
@@ -466,7 +466,7 @@ function morning(){
     (r.p?tg(r.k,r.p.g,{name:esc(r.p.name)}):t(r.k))+'</p>'+(r.p&&!r.plain?'<p class="small">'+tg('was',r.p.g,{role:rn(r.p.role,r.p.g)})+'</p>':'')+'</div>').join('');
   const w=checkWin();
   show('day',
-    '<div class="scene">'+topbar()+'<img src="assets/scene/window-elder.webp" alt=""></div>'+
+    '<div class="scene">'+topbar()+'<img src="assets/scene/lift-morning.webp" alt="" style="object-position:50% 80%"></div>'+
     '<div class="after-scene"><h1>'+t('mornTitle')+'</h1><div class="report">'+items+'</div></div>'+
     '<div class="foot"><button class="btn" data-act="'+(w?'end':'council')+'">'+t(w?'cont':'toCouncil')+'</button></div>');
   vo('voMorning');
@@ -480,20 +480,22 @@ function council(){
   const ppl=list.map(p=>'<span class="'+(p.id===g.immune?'shield':'')+'">'+esc(p.name)+'</span>').join('');
   show('day',topbar()+
     '<div class="stack center g8 mt16"><h1>'+t('councilTitle')+'</h1><p class="lead">'+t('councilLead')+'</p></div>'+
-    (S.cfg.timer?'<div class="stack center mt32"><div class="clock" id="clock">'+fmt(g.left)+'</div>'+
+    (S.cfg.timer?'<div class="stack center mt32">'+clockHTML(g.left)+
       '<div class="clock-ctl"><button class="chip" data-act="pause" id="pauseb">'+t('pause')+'</button><button class="chip" data-act="plus30">'+t('plus30')+'</button></div></div>':'')+
     '<div class="stack center g8 mt32"><span class="kicker">'+t('present',{n:num(list.length)})+'</span><div class="people">'+ppl+'</div></div>'+
     '<div class="foot"><button class="btn" data-act="vote-start">'+t('toVote')+'</button></div>');
   vo('voCouncil');
   if(S.cfg.timer)startClock();
 }
+function clockHTML(s){return LED.panel(fmt(s),{d:'7px',g:'2px',cls:'big'+(s<=10?' low':''),id:'clock',label:fmt(s)})}
+function setClock(s){const c=document.getElementById('clock');if(c)c.outerHTML=clockHTML(s)}
 function startClock(){
   const g=S.game;stopTimer();
   S.timer=setInterval(()=>{
     if(g.paused)return;
     g.left=Math.max(0,g.left-1);
-    const c=document.getElementById('clock');if(!c)return stopTimer();
-    c.textContent=fmt(g.left);c.classList.toggle('low',g.left<=10);
+    if(!document.getElementById('clock'))return stopTimer();
+    setClock(g.left);
     if(g.left===0){stopTimer();snd('alarm',0.5)}
   },1000);
 }
@@ -632,7 +634,7 @@ const A={
   'legal-none':()=>S.legalCtx.next(),
   'council':()=>{stopVo();view(council)},
   'pause':()=>{const g=S.game;g.paused=!g.paused;document.getElementById('pauseb').textContent=t(g.paused?'resume':'pause')},
-  'plus30':()=>{const g=S.game;g.left+=30;const c=document.getElementById('clock');c.textContent=fmt(g.left);c.classList.remove('low');
+  'plus30':()=>{const g=S.game;g.left+=30;setClock(g.left);
      if(!S.timer)startClock()},
   'vote-start':()=>{const g=S.game;stopVo();stopTimer();g.votes={};g.voteOrder=alive().map(p=>p.id);voteTurn(0)},
   'verdict':()=>view(verdict),
