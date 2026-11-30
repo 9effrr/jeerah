@@ -1,6 +1,9 @@
 @font-face{font-family:"Loonah";src:url("assets/fonts/loonah.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Expo Arabic";src:url("assets/fonts/expo-arabic-book.woff2") format("woff2");font-weight:100 499;font-display:swap}
-@font-face{font-family:"Expo Arabic";src:url("assets/fonts/expo-arabic-medium.woff2") format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-light.woff2") format("woff2");font-weight:100 349;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-regular.woff2") format("woff2");font-weight:350 449;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-medium.woff2") format("woff2");font-weight:450 549;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-semibold.woff2") format("woff2");font-weight:550 649;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-bold.woff2") format("woff2");font-weight:650 900;font-display:swap}
 
 :root{
   --ease:cubic-bezier(.22,1,.36,1);
@@ -8,8 +11,8 @@
   --sab:env(safe-area-inset-bottom,0px);
   --gold:#E0C97B;
   --brown:#181210;
-  --display:"Loonah","Expo Arabic",system-ui,sans-serif;
-  --ui:"Expo Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Loonah","Lama Sans",system-ui,sans-serif;
+  --ui:"Lama Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 [data-theme="day"]{
   --bg:#1E1715; --raised:#2B211E; --tint:rgba(243,230,207,.08);

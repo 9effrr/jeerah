@@ -1,6 +1,9 @@
 @font-face{font-family:"Loonah";src:url("assets/fonts/loonah.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Expo Arabic";src:url("assets/fonts/expo-arabic-book.woff2") format("woff2");font-weight:100 499;font-display:swap}
-@font-face{font-family:"Expo Arabic";src:url("assets/fonts/expo-arabic-medium.woff2") format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-light.woff2") format("woff2");font-weight:100 349;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-regular.woff2") format("woff2");font-weight:350 449;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-medium.woff2") format("woff2");font-weight:450 549;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-semibold.woff2") format("woff2");font-weight:550 649;font-display:swap}
+@font-face{font-family:"Lama Sans";src:url("assets/fonts/lama-sans-bold.woff2") format("woff2");font-weight:650 900;font-display:swap}
 
 :root{
   --u:min(1vh,.5625vw);
@@ -9,7 +12,7 @@
   --ink:#F3EADC;--ink2:#CBBBA8;--muted:#9C8C7E;
   --orange:#ED6345;--cerise:#E0C97B;--cream:#F1E6CF;--indigo:#4B0F1B;
   --good:#A9C46F;--bad:#F27A5C;--solo:#D99AC4;--m:#A9C1EC;--f:#F2A0B8;
-  --display:"Loonah","Expo Arabic",system-ui,sans-serif;--ui:"Expo Arabic",system-ui,sans-serif;
+  --display:"Loonah","Lama Sans",system-ui,sans-serif;--ui:"Lama Sans",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased}
