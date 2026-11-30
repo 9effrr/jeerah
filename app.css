@@ -488,3 +488,19 @@ button.row:active{background:var(--tint)}
 .row.sel .fb,.pmode:active .fb{border-color:#E0C97B;box-shadow:0 0 0 3px #E0C97B,0 0 14px rgba(224,201,123,.6)}
 .row.sel .note{color:var(--muted);opacity:1}
 .pmode .fb{width:44px;height:44px;font-size:21px;margin-bottom:6px}
+
+.ver{margin:14px 0 0;text-align:center;font-size:12px;color:var(--muted,#9a8f84);opacity:.75}
+
+/* play-mode tiles: a dramatic building scene fills the tile; the text sits on its empty wall */
+.pmode{grid-template-columns:minmax(0,1fr) 36%}
+.pmode .mtx{position:relative;z-index:1;text-shadow:0 1px 10px rgba(0,0,0,.6);align-self:end;padding-bottom:22px}
+.pmode .fb{margin-bottom:auto}
+.pmode .mart{position:absolute;inset:0;height:auto}
+.pmode .mart>img.mscene{top:auto;bottom:0;left:0;right:0;transform:none;height:auto;width:100%;max-width:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}
+[dir="ltr"] .pmode .mart>img.mscene{transform:scaleX(-1)}
+.pmode.one,.pmode.each,.pmode.tv{background:#120E0C;color:#F3EADC}
+.pmode.one .mtx span,.pmode.each .mtx span,.pmode.tv .mtx span{color:#E6D8C3}
+/* characters: seen through the door viewer */
+.card .art.peep{align-items:center}
+.card .art.peep img{position:static;height:auto;width:min(100%,50vh);max-height:100%;aspect-ratio:1;object-fit:cover;border-radius:50%}
+.pmode.tv{grid-template-columns:minmax(0,1fr) 50%}

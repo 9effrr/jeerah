@@ -1,3 +1,4 @@
+const APP_VERSION='3.1';
 /* جيرة — Jeerah. Pass-the-phone neighbourhood mystery game. */
 (function(){
 'use strict';
@@ -164,14 +165,14 @@ function home(){
     'home');
 }
 function enterV(){
-  const b=(r,g)=>'<img src="'+art(r,g,'bust')+'" alt="">';
+  const sc=m=>'<img class="mscene" src="assets/scene/mode-'+m+'.webp" alt="">';
   const tile=(cls,act,href,k,art,n)=>'<button class="pmode '+cls+'" data-act="'+act+'"'+(href?' data-href="'+href+'"':'')+'>'+
     '<span class="mtx"><span class="fb">'+n+'</span><b>'+t(k)+'</b><span>'+t(k+'D')+'</span></span><span class="mart">'+art+'</span></button>';
   show('night',backBar()+'<h1 class="mt8">'+t('p_modeTitle')+'</h1>'+
     '<div class="pmodes">'+
-      tile('one','to-setup','','m_one',b('smart','m'),1)+
-      tile('each','go','join.html','m_each','<span class="duo">'+b('resident','m')+b('smart','f')+'</span>',2)+
-      tile('tv','go','tv.html','m_tv','<span class="tvset"><img src="assets/scene/cover.webp" alt=""></span>',3)+
+      tile('one','to-setup','','m_one',sc('one'),1)+
+      tile('each','go','join.html','m_each',sc('each'),2)+
+      tile('tv','go','tv.html','m_tv',sc('tv'),3)+
     '</div>');
 }
 function backBar(title){
@@ -196,11 +197,12 @@ function howto(){
       '<section class="tile win good"><div class="txt"><b>'+t('wg')+'</b><p>'+t('wgD')+'</p></div><img class="who" src="'+b('resident','m')+'" alt=""></section>'+
       '<section class="tile win sab"><div class="txt"><b>'+t('ws')+'</b><p>'+t('wsD')+'</p></div><img class="who" src="'+b('saboteur','f')+'" alt=""></section>'+
     '</div>'+
-    '<div class="foot endfoot"><button class="btn" data-act="enter">'+t('enterB')+'</button></div>');
+    '<div class="foot endfoot"><button class="btn" data-act="enter">'+t('enterB')+'</button>'+
+    '<p class="ver">'+t('ver')+' <span dir="ltr">'+APP_VERSION+'</span></p></div>');
 }
 function cast(){
   const g=S.castG;
-  const cards=ROLE_ORDER.map(r=>'<section class="card"><div class="art"><img src="'+art(r,g,'full')+'" alt="'+rn(r,g)+'"></div>'+
+  const cards=ROLE_ORDER.map(r=>'<section class="card"><div class="art peep"><img src="assets/peep/'+r+(g==='f'?'-f':'')+'.webp" alt="'+rn(r,g)+'"></div>'+
     '<h1>'+rn(r,g)+'</h1><p>'+tg('d_'+r,g)+'</p></section>').join('');
   show('day',backBar('<span class="seg"><button data-act="cast-g" data-g="m" class="'+(g==='m'?'on':'')+'">'+t('men')+'</button><button data-act="cast-g" data-g="f" class="'+(g==='f'?'on':'')+'">'+t('women')+'</button></span>')+
     '<div class="gallery" id="gal">'+cards+'</div>'+
