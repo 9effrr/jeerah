@@ -1,4 +1,4 @@
-const APP_VERSION='3.1';
+const APP_VERSION='3.2';
 /* جيرة — Jeerah. Pass-the-phone neighbourhood mystery game. */
 (function(){
 'use strict';
@@ -180,8 +180,6 @@ function backBar(title){
     (title||'<span></span>')+'<span class="side end"></span></header>';
 }
 function howto(){
-  const g=S.castG||'m',b=(r,gg)=>art(r,gg||g,'bust');
-  const faces=ROLE_ORDER.map((r,i)=>'<img src="'+art(r,i%2?'f':'m','face')+'" alt="">').join('');
   show('day',backBar()+
     '<div class="bento">'+
       '<section class="tile story-t"><div class="pic"><img src="assets/scene/cover.webp" alt=""></div>'+
@@ -189,13 +187,11 @@ function howto(){
       '<section class="tile stat"><b dir="ltr">'+t('statN')+'</b><span>'+t('statNd')+'</span></section>'+
       '<section class="tile stat alt"><b>'+t('statM')+'</b><span>'+t('statMd')+'</span></section>'+
       '<h2 class="bhead">'+t('howSub')+'</h2>'+
-      '<section class="tile night"><span class="moon"></span><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i>'+
-        '<div class="txt"><b>'+t('s1')+'</b><p>'+t('t1d')+'</p></div><img class="who" src="'+b('saboteur','m')+'" alt=""></section>'+
-      '<section class="tile morning"><span class="sun"></span>'+
-        '<div class="txt"><b>'+t('s2')+'</b><p>'+t('t2d')+'</p></div><img class="who" src="'+b('smart','m')+'" alt=""></section>'+
-      '<section class="tile council"><div class="txt"><b>'+t('s3')+'</b><p>'+t('t3d')+'</p></div><div class="faces">'+faces+'</div></section>'+
-      '<section class="tile win good"><div class="txt"><b>'+t('wg')+'</b><p>'+t('wgD')+'</p></div><img class="who" src="'+b('resident','m')+'" alt=""></section>'+
-      '<section class="tile win sab"><div class="txt"><b>'+t('ws')+'</b><p>'+t('wsD')+'</p></div><img class="who" src="'+b('saboteur','f')+'" alt=""></section>'+
+      '<section class="tile hs"><img class="hbg" src="assets/scene/how-night.webp" alt=""><div class="txt"><b>'+t('s1')+'</b><p>'+t('t1d')+'</p></div></section>'+
+      '<section class="tile hs"><img class="hbg" src="assets/scene/how-morning.webp" alt=""><div class="txt"><b>'+t('s2')+'</b><p>'+t('t2d')+'</p></div></section>'+
+      '<section class="tile hs wide"><img class="hbg" src="assets/scene/how-council.webp" alt=""><div class="txt"><b>'+t('s3')+'</b><p>'+t('t3d')+'</p></div></section>'+
+      '<section class="tile hs good"><img class="hbg" src="assets/scene/how-good.webp" alt=""><div class="txt"><b>'+t('wg')+'</b><p>'+t('wgD')+'</p></div></section>'+
+      '<section class="tile hs sab"><img class="hbg" src="assets/scene/how-sab.webp" alt=""><div class="txt"><b>'+t('ws')+'</b><p>'+t('wsD')+'</p></div></section>'+
     '</div>'+
     '<div class="foot endfoot"><button class="btn" data-act="enter">'+t('enterB')+'</button>'+
     '<p class="ver">'+t('ver')+' <span dir="ltr">'+APP_VERSION+'</span></p></div>');
