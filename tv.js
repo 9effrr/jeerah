@@ -7,7 +7,7 @@ const EMB=/[?&]embed=1/.test(location.search),QCODE=(location.search.match(/[?&]
 function tell(m){if(EMB&&parent!==window){try{parent.postMessage(Object.assign({jeerah:1},m),location.origin)}catch(e){}}}
 const store={get(k,d){try{const v=localStorage.getItem('jeerah:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('jeerah:'+k,JSON.stringify(v))}catch(e){}}};
 
-const UI={lang:store.get('lang','ar'),sound:store.get('sound',true),cfg:Object.assign({sabs:0,timer:180,roles:{smart:true,fixer:true,guard:true,legal:true,solid:true,trainee:true}},store.get('cfg',{}))};
+const UI={lang:store.get('lang','ar'),sound:store.get('sound',true),cfg:Object.assign({sabs:0,timer:180,roles:{smart:true,fixer:true,guard:true,legal:true,trainee:true}},store.get('cfg',{}))};
 if(UI.cfg.roles.guard===undefined)UI.cfg.roles.guard=true;
 if(UI.cfg.roles.trainee===undefined){UI.cfg.roles.trainee=true;delete UI.cfg.roles.complainer}
 function t(k,v){let s=(T[UI.lang][k]!=null?T[UI.lang][k]:T.ar[k]);if(s==null)s=k;if(v)for(const key in v)s=s.split('{'+key+'}').join(v[key]);return s}
@@ -136,7 +136,6 @@ function primary(){
   else if(ph==='verdict'){
     const p=G.verdict!=null?P(G.verdict):null;
     if(G.winner)endGame();
-    else if(p&&p.role==='solid'&&!G.second&&alive().length){G.phase='solid'}
     else if(checkWin())endGame();
     else{G.round++;startNight()}
   }

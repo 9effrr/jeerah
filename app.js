@@ -19,7 +19,7 @@ const S={
   names:store.get('names',[]),
   genders:store.get('genders',[]),
   newG:'m', castG:'m',
-  cfg:Object.assign({sabs:0,timer:180,roles:{smart:true,fixer:true,guard:true,legal:true,solid:true,trainee:true}},store.get('cfg',{})),
+  cfg:Object.assign({sabs:0,timer:180,roles:{smart:true,fixer:true,guard:true,legal:true,trainee:true}},store.get('cfg',{})),
   game:null, cur:null, timer:null
 };
 if(S.cfg.roles.guard===undefined)S.cfg.roles.guard=true;
@@ -580,8 +580,7 @@ function verdict(){
   }
   const p=P(g.verdict);p.alive=false;
   let act='next-night',label='toNight';
-  if(p.role==='solid'&&alive().length>0){act='solid';label='cont'}
-  else if(checkWin()){act='end';label='cont'}
+  if(checkWin()){act='end';label='cont'}
   outScreen(p,act,label);
   snd(p.role==='saboteur'?'chimes':'negative_sound',0.45);
 }
@@ -592,19 +591,6 @@ function outScreen(p,act,label,kicker){
     '<span class="small">'+tg('truth',p.g)+'</span><h2 style="color:var(--'+(team==='sab'?'bad':team==='solo'?'solo':'good')+')">'+rn(p.role,p.g)+'</h2></div>'+
     '<div class="portrait mt16"><img src="'+art(p.role,p.g,'bust')+'" alt=""></div>'+
     '<div class="foot"><button class="btn" data-act="'+act+'">'+t(label)+'</button></div>');
-}
-function solidStep(){
-  const g=S.game,p=P(g.verdict);
-  doors(p,'hintVote',()=>view(()=>{
-    S.cg=p.g;
-    picker({theme:'day',head:me(p),title:t('solidQ'),sub:t('solidKick'),options:opts(()=>true),
-      onConfirm:id=>{
-        const v=P(id);v.alive=false;
-        const w=checkWin();
-        view(()=>outScreen(v,w?'end':'next-night',w?'cont':'toNight',tg('solidOut',p.g,{a:esc(p.name)})));
-        snd('negative_sound',0.45);
-      }});
-  }));
 }
 function checkWin(){
   const g=S.game;if(g.winner)return g.winner;
@@ -688,7 +674,6 @@ const A={
      if(!S.timer)startClock()},
   'vote-start':()=>{const g=S.game;stopVo();stopTimer();g.votes={};g.voteOrder=alive().map(p=>p.id);voteTurn(0)},
   'verdict':()=>view(verdict),
-  'solid':solidStep,
   'next-night':()=>{const g=S.game;g.round++;view(evening)},
   'end':()=>view(end),
   'again':()=>newGame()

@@ -58,7 +58,6 @@ ar:{
   tallyTitle:'فرز الأصوات', verdictBtn:'قرار المجلس',
   tie:'تعادلت الأصوات', tieLead:'لن يغادر أحد اليوم، والبناية على موعد مع ليلة أخرى.', noVotes:'لم يصوّت أحد',
   evicted:'قرّر المجلس إخلاء شقة', truth:'وكان في الحقيقة',
-  solidKick:'الكفو لا يغادر وحده!', solidQ:'من يغادر معك؟', solidOut:'{a} أخذ معه',
   nightDoneK:'انتهى الليل',nightDone:'اجتمعوا حول الهاتف',nightDoneH:'ضعوا الهاتف في الوسط ليراه الجميع',nightDoneB:'أشرق الصباح',
   voteDoneK:'اكتمل التصويت',voteDone:'صندوق الاقتراع',voteDoneH:'ضعوا الهاتف في الوسط ليراه الجميع',voteDoneB:'افرزوا الأصوات',
   toNight:'إلى الليل', cont:'متابعة',
@@ -69,7 +68,7 @@ ar:{
   menu:'القائمة', sound:'الصوت', soundD:'صوت الراوي والمؤثرات', lang:'English', langD:'تغيير لغة اللعبة',
   quit:'إنهاء الجولة', quitD:'العودة إلى الشاشة الرئيسية', quitAsk:'هل تريد إنهاء هذه الجولة؟', quitYes:'نعم، أنهِ الجولة', stay:'لنكمل اللعب',
   team_sab:'فريق المخرّبين', team_good:'فريق الجيران', team_solo:'يلعب وحده',
-  ver:'الإصدار', r_saboteur:'المخرّب', r_resident:'الجار', r_smart:'الفلتة', r_fixer:'الفني', r_legal:'المحامي', r_solid:'الكفو', r_trainee:'المتدرب', r_guard:'الحارس',
+  ver:'الإصدار', r_saboteur:'المخرّب', r_resident:'الجار', r_smart:'الفلتة', r_fixer:'الفني', r_legal:'المحامي', r_trainee:'المتدرب', r_guard:'الحارس',
   d_guard:'كل ليلة تراقب شقة جار واحد بالكاميرات، فتعرف من زارها. لا يمكنك مراقبة الشقة نفسها ليلتين متتاليتين.',
   guardQ:'أي شقة تراقب الليلة؟', guardNote:'راقبتها البارحة', camTitle:'كاميرات الحارس', camTitle_f:'كاميرات الحارسة', camPub:'كاميرات المدخل', camSeen:'زار شقة {name} البارحة:', camNone:'لم يزر أحد شقة {name} البارحة', camWho:'من زار شقة {name} البارحة؟',
   d_saboteur:'كل ليلة تخرّب شقة مع شركائك، وفي النهار تتظاهر بأنك جار طيّب.',
@@ -77,7 +76,6 @@ ar:{
   d_smart:'كل ليلة تتحرّى عن جار واحد، فتعرف إن كان من المخرّبين.',
   d_fixer:'كل ليلة تحمي شقة واحدة من التخريب، لكن لا يمكنك حماية الشقة نفسها ليلتين متتاليتين.',
   d_legal:'معك أمر إخلاء فوري ومذكرة حماية، ولكلٍّ منهما استخدام واحد في اللعبة.',
-  d_solid:'إذا قرّر المجلس إخلاءك، تختار جارًا يغادر البناية معك.',
   d_trainee:'تبدأ مثل الجار ترسل صحن عيش، فإذا غادر البناية جارٌ صاحب وظيفة تستطيع أن تترقّى إلى وظيفته، مرة واحدة في اللعبة.',
   plateQ:'لمن ترسل صحن عيش الليلة؟', plateSub:'من يأكل الصحن ينام حتى الصباح، وتتعطّل مهمته الليلة.', plateNo:'لن أرسل الليلة',
   trPromo:'الترقية', trPromoD:'تستلم وظيفة جار غادر البناية. مرة واحدة في اللعبة.', trPlate:'صحن عيش', trPlateD:'ترسل صحنًا لجار فينام حتى الصباح.',
@@ -89,7 +87,6 @@ ar:{
   d_saboteur_f:'كل ليلة تخرّبين شقة مع شركائك، وفي النهار تتظاهرين بأنك جارة طيّبة.',
   d_smart_f:'كل ليلة تتحرّين عن جار واحد، فتعرفين إن كان من المخرّبين.',
   d_fixer_f:'كل ليلة تحمين شقة واحدة من التخريب، لكن لا يمكنك حماية الشقة نفسها ليلتين متتاليتين.',
-  d_solid_f:'إذا قرّر المجلس إخلاءك، تختارين جارًا يغادر البناية معك.',
   d_trainee_f:'تبدئين مثل الجارة ترسلين صحن عيش، فإذا غادر البناية جارٌ صاحب وظيفة تستطيعين أن تترقّي إلى وظيفته، مرة واحدة في اللعبة.',
   plateQ_f:'لمن ترسلين صحن عيش الليلة؟', trPromoQ_f:'وظيفة من تستلمين؟', trPromoD_f:'تستلمين وظيفة جار غادر البناية. مرة واحدة في اللعبة.', trPlateD_f:'ترسلين صحنًا لجار فينام حتى الصباح.',
   fedNote_f:'البارحة وصلكِ صحن عيش، فنمتِ حتى الصباح.', promoNote_f:'ترقّيتِ! صرتِ {role} من الليلة.',
@@ -97,7 +94,7 @@ ar:{
   was_f:'كانت {role}', truth_f:'وكانت في الحقيقة', notSab_f:'{name} ليست من المخرّبين',
   mornHit_f:'خرّب المخرّبون شقة <b>{name}</b>، فاضطرت إلى مغادرة البناية.',
   mornWrit_f:'<b>{name}</b> محميّة بمذكرة حماية، ولا يمكن التصويت عليها اليوم.',
-  solidOut_f:'{a} أخذت معها', alive_f:'باقية', out_f:'غادرت',
+  alive_f:'باقية', out_f:'غادرت',
   hold_f:'اضغطي مطوّلًا لتكشفي دورك', holdSub_f:'ارفعي إصبعك فيختفي', seeFirst_f:'اكشفي دورك أولًا', team_solo_f:'تلعب وحدها',
   fixQ_f:'من تحمين الليلة؟', smartQ_f:'عمّن تتحرّين الليلة؟', legalQ_f:'ماذا تقرّرين الليلة؟',
   legalKillD_f:'يغادر من تختارينه البناية مع الصباح. مرة واحدة في اللعبة.', legalSaveD_f:'تحمين جارًا من تخريب الليلة ومن تصويت مجلس الغد. مرة واحدة في اللعبة.',
@@ -183,7 +180,6 @@ en:{
   tallyTitle:'Counting votes', verdictBtn:'Council verdict',
   tie:'The vote is tied', tieLead:'No eviction today. The building waits for another night.', noVotes:'Everyone abstained',
   evicted:'The council evicts', truth:'They were',
-  solidKick:'The Loyal never leaves alone', solidQ:'Who leaves with you?', solidOut:'{a} takes along',
   nightDoneK:'The night is over',nightDone:'Gather around the phone',nightDoneH:'Put the phone where everyone can see it',nightDoneB:'Morning breaks',
   voteDoneK:'Voting is complete',voteDone:'The ballot box',voteDoneH:'Put the phone where everyone can see it',voteDoneB:'Count the votes',
   toNight:'To the night', cont:'Continue',
@@ -194,7 +190,7 @@ en:{
   menu:'Menu', sound:'Sound', soundD:'Narrator and effects', lang:'العربية', langD:'Change the game language',
   quit:'End round', quitD:'Back to the home screen', quitAsk:'End this round?', quitYes:'Yes, end it', stay:'Keep playing',
   team_sab:'Saboteurs', team_good:'Neighbours', team_solo:'Plays alone',
-  ver:'Version', r_saboteur:'Saboteur', r_resident:'Neighbour', r_smart:'The Sharp', r_fixer:'The Technician', r_legal:'The Lawyer', r_solid:'The Loyal', r_trainee:'The Trainee', r_guard:'The Guard',
+  ver:'Version', r_saboteur:'Saboteur', r_resident:'Neighbour', r_smart:'The Sharp', r_fixer:'The Technician', r_legal:'The Lawyer', r_trainee:'The Trainee', r_guard:'The Guard',
   d_guard:'Each night, watch one neighbour’s flat on the cameras to see who visited it. Never the same flat two nights running.',
   guardQ:'Which flat do you watch tonight?', guardNote:'Watched last night', camTitle:'Guard cameras', camPub:'Lobby cameras', camSeen:'Visited {name}’s flat last night:', camNone:'Nobody visited {name}’s flat last night', camWho:'Who visited {name}’s flat last night?',
   d_saboteur:'Wreck one flat each night with your team, and act like a normal neighbour by day.',
@@ -202,7 +198,6 @@ en:{
   d_smart:'Each night, investigate one neighbour to learn if they are a saboteur.',
   d_fixer:'Each night, protect one flat from sabotage. Never the same flat two nights running.',
   d_legal:'You hold one immediate eviction order and one protection writ, each usable once.',
-  d_solid:'If the council evicts you, you pick a neighbour to leave with you.',
   d_trainee:'Start like a neighbour sending rice plates. When a neighbour with a job leaves the building, you can be promoted to that job, once per game.',
   plateQ:'Who gets a rice plate tonight?', plateSub:'Whoever eats it sleeps till morning and their task fails tonight.', plateNo:'No plate tonight',
   trPromo:'Promotion', trPromoD:'Take over the job of a neighbour who left. Once per game.', trPlate:'Rice plate', trPlateD:'Send a plate so a neighbour sleeps till morning.',
@@ -233,12 +228,12 @@ en:{
 
 const ROLES={
   saboteur:{team:'sab'}, resident:{team:'good'}, smart:{team:'good'}, fixer:{team:'good'},
-  legal:{team:'good'}, solid:{team:'good'}, guard:{team:'good'}, trainee:{team:'good'}
+  legal:{team:'good'}, guard:{team:'good'}, trainee:{team:'good'}
 };
-const SPECIALS=['smart','fixer','guard','legal','solid','trainee'];
+const SPECIALS=['smart','fixer','guard','legal','trainee'];
 /* jobs a trainee can be promoted to */
-const JOBS=['smart','fixer','guard','legal','solid'];
-const ROLE_ORDER=['smart','resident','solid','legal','fixer','guard','saboteur','trainee'];
+const JOBS=['smart','fixer','guard','legal'];
+const ROLE_ORDER=['smart','resident','trainee','legal','fixer','guard','saboteur'];
 const MIN=5, MAX=16;
 window.JDATA={T,ROLES,SPECIALS,JOBS,ROLE_ORDER,MIN,MAX};
 })();

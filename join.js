@@ -273,7 +273,7 @@ function connect(){
 function send(m){if(S.net)S.net.send(m)}
 /* round roles, for whoever hosts from this phone (shared with the hidden host engine) */
 const cfgStore={get(){try{return JSON.parse(localStorage.getItem('jeerah:cfg'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('jeerah:cfg',JSON.stringify(v))}catch(e){}}};
-function getCfg(){const c=Object.assign({sabs:0,timer:180},cfgStore.get());c.roles=Object.assign({smart:true,fixer:true,guard:true,legal:true,solid:true,trainee:true},c.roles||{});delete c.roles.complainer;return c}
+function getCfg(){const c=Object.assign({sabs:0,timer:180},cfgStore.get());c.roles=Object.assign({smart:true,fixer:true,guard:true,legal:true,trainee:true},c.roles||{});delete c.roles.complainer;return c}
 function comp(c){
   const n=Math.max(S.state&&S.state.players?S.state.players.length:0,MIN);
   const auto=n<=6?1:n<=9?2:n<=13?3:4,maxS=Math.max(1,Math.ceil(n/2)-1),sabs=Math.min(maxS,Math.max(1,c.sabs||auto));
