@@ -1,14 +1,15 @@
 /* جيرة — big-screen host. Runs the game; phones join through join.html */
 (function(){
 'use strict';
-const {T,ROLES,SPECIALS,ROLE_ORDER,MIN,MAX}=window.JDATA;
+const {T,ROLES,SPECIALS,JOBS,ROLE_ORDER,MIN,MAX}=window.JDATA;
 const PUBLIC='https://9effrr.github.io/jeerah/';
 const EMB=/[?&]embed=1/.test(location.search),QCODE=(location.search.match(/[?&]code=([A-Z0-9]{5})/)||[])[1],SKEY=EMB?'jeerah:tvp':'jeerah:tv';
 function tell(m){if(EMB&&parent!==window){try{parent.postMessage(Object.assign({jeerah:1},m),location.origin)}catch(e){}}}
 const store={get(k,d){try{const v=localStorage.getItem('jeerah:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('jeerah:'+k,JSON.stringify(v))}catch(e){}}};
 
-const UI={lang:store.get('lang','ar'),sound:store.get('sound',true),cfg:Object.assign({sabs:0,timer:180,roles:{smart:true,fixer:true,guard:true,legal:true,solid:true,complainer:true}},store.get('cfg',{}))};
+const UI={lang:store.get('lang','ar'),sound:store.get('sound',true),cfg:Object.assign({sabs:0,timer:180,roles:{smart:true,fixer:true,guard:true,legal:true,solid:true,trainee:true}},store.get('cfg',{}))};
 if(UI.cfg.roles.guard===undefined)UI.cfg.roles.guard=true;
+if(UI.cfg.roles.trainee===undefined){UI.cfg.roles.trainee=true;delete UI.cfg.roles.complainer}
 function t(k,v){let s=(T[UI.lang][k]!=null?T[UI.lang][k]:T.ar[k]);if(s==null)s=k;if(v)for(const key in v)s=s.split('{'+key+'}').join(v[key]);return s}
 function tg(k,g,v){return t(g==='f'&&T[UI.lang][k+'_f']!=null?k+'_f':k,v)}
 function rn(r,g){return tg('r_'+r,g)}
@@ -19,7 +20,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
 function apt(i){return (Math.floor(i/2)+1)*100+(i%2)+1}
 function fmt(s){const m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x}
-const teamCol=r=>{const tm=ROLES[r].team;return tm==='sab'?'var(--bad)':tm==='solo'?'var(--solo)':'var(--good)'};
+const teamCol=r=>ROLES[r].team==='sab'?'var(--bad)':'var(--good)';
 
 /* ---------- audio ---------- */
 const audio={};let voNow=null,bgm=null;
@@ -31,7 +32,7 @@ function music(on){try{if(on&&UI.sound){if(!bgm){bgm=new Audio('assets/audio/bgm
 /* ---------- game state ---------- */
 let G=null,net=null;
 const conns={}; // cid -> pid
-function fresh(code){return{code,phase:'lobby',round:0,players:[],hostPid:null,legal:{kill:false,save:false},lastProtect:null,lastWatch:null,cam:null,immune:null,night:null,votes:{},sus:{},report:[],tally:[],verdict:null,second:null,winner:null,soloPid:null,left:0,paused:false}}
+function fresh(code){return{code,phase:'lobby',round:0,players:[],hostPid:null,legal:{kill:false,save:false},lastProtect:null,lastWatch:null,cam:null,immune:null,fedLast:{},promoNew:null,promoReveal:null,night:null,votes:{},sus:{},report:[],tally:[],verdict:null,second:null,winner:null,left:0,paused:false}}
 function save(){try{const c=JSON.parse(JSON.stringify(G));c.players.forEach(p=>{p.cid=null;p.online=false});sessionStorage.setItem(SKEY,JSON.stringify({at:Date.now(),G:c}))}catch(e){}}
 const P=pid=>G.players.find(p=>p.pid===pid);
 const alive=()=>G.players.filter(p=>p.alive);
@@ -46,19 +47,21 @@ function compose(n){
 function deal(){
   const ps=G.players,c=compose(ps.length);
   const pool=shuffle(Array(c.sabs).fill('saboteur').concat(c.sp).concat(Array(c.res).fill('resident')));
-  ps.forEach((p,i)=>{p.role=pool[i];p.alive=true;p.ready=false;p.apt=apt(i)});
-  Object.assign(G,{phase:'roles',round:1,legal:{kill:false,save:false},lastProtect:null,lastWatch:null,cam:null,immune:null,night:null,votes:{},sus:{},report:[],tally:[],verdict:null,second:null,winner:null,soloPid:null});
+  ps.forEach((p,i)=>{p.role=pool[i];p.alive=true;p.ready=false;p.promo=false;p.apt=apt(i)});
+  Object.assign(G,{phase:'roles',round:1,legal:{kill:false,save:false},lastProtect:null,lastWatch:null,cam:null,immune:null,fedLast:{},promoNew:null,promoReveal:null,night:null,votes:{},sus:{},report:[],tally:[],verdict:null,second:null,winner:null});
   snd('Ding',.4);
 }
 function startNight(){
   G.phase='night';G.immune=null;
-  G.night={sab:{},protect:null,kill:null,writ:null,smart:{},acted:{},watch:null,vis:[]};G.cam=null;
+  G.night={sab:{},protect:null,protectBy:null,kill:null,writ:null,legalBy:null,smart:{},acted:{},watch:null,vis:[],plates:[],promo:null};G.cam=null;
   vo(G.round===1?'voEvening':'voPostEvening');music(true);
 }
 function needsAct(p){return p.alive}
 function allActed(){return alive().every(p=>G.night.acted[p.pid])}
-function sabTarget(){
-  const v=Object.values(G.night.sab);if(!v.length)return null;
+/* departed neighbours whose job the trainee can take */
+function jobsLeft(){return G.players.filter(x=>!x.alive&&JOBS.indexOf(x.role)>=0&&!(x.role==='legal'&&G.legal.kill&&G.legal.save))}
+function sabTarget(fed){
+  const v=Object.keys(G.night.sab).filter(k=>!fed[k]).map(k=>G.night.sab[k]);if(!v.length)return null;
   const c={};let best=null,bn=0;v.forEach(x=>{c[x]=(c[x]||0)+1});v.forEach(x=>{if(c[x]>=bn){bn=c[x];best=x}});return best;
 }
 /* the guard sees who visited the watched flat; several saboteurs show as one visitor */
@@ -67,7 +70,17 @@ function camWho(vis,w){
   return shuffle(v.filter(x=>!x.sab).concat(sab)).map(x=>x.by);
 }
 function resolveNight(){
-  const n=G.night,rep=[],target=sabTarget();
+  const n=G.night,rep=[];
+  /* rice plates: whoever eats one sleeps and their night task fails (the Sharp has already asked around) */
+  const fed={};n.plates.forEach(x=>{fed[x.t]=true});
+  if(n.protectBy!=null&&fed[n.protectBy])n.protect=null;
+  if(n.watch&&fed[n.watch.by])n.watch=null;
+  if(n.legalBy!=null&&fed[n.legalBy]){if(n.kill!=null){G.legal.kill=false;n.kill=null}if(n.writ!=null){G.legal.save=false;n.writ=null}}
+  if(n.promo&&fed[n.promo.by])n.promo=null;
+  n.vis=n.vis.filter(x=>x.plate||!fed[x.by]||P(x.by).role==='smart');
+  G.fedLast={};Object.keys(fed).forEach(id=>{if(P(id).role!=='smart')G.fedLast[id]=true});
+  G.promoNew=null;
+  const target=sabTarget(fed);
   G.lastProtect=n.protect;
   G.lastWatch=n.watch?n.watch.t:null;
   G.cam=n.watch?{by:n.watch.by,t:n.watch.t,who:camWho(n.vis,n.watch)}:null;
@@ -77,6 +90,13 @@ function resolveNight(){
     else{P(target).alive=false;rep.unshift({k:'mornHit',pid:target})}
   }
   if(n.writ!=null&&P(n.writ).alive){G.immune=n.writ;rep.push({k:'mornWrit',pid:n.writ,plain:true})}
+  /* the trainee's promotion: announced now, the new job the morning after */
+  if(G.promoReveal){const r=G.promoReveal,tp=P(r.pid);if(tp&&tp.alive)rep.push({k:'mornPromoAs',g:tp.g,as:r.role});G.promoReveal=null}
+  if(n.promo&&P(n.promo.by)&&P(n.promo.by).alive){
+    const tp=P(n.promo.by),from=P(n.promo.from);
+    tp.role=from.role;tp.promo=true;G.promoNew=tp.pid;G.promoReveal={pid:tp.pid,role:from.role};
+    rep.push({k:'mornPromo',g:tp.g});
+  }
   if(!rep.length)rep.push({k:'mornQuiet'});
   G.report=rep;G.phase='morning';music(false);vo('voMorning');
 }
@@ -99,10 +119,9 @@ function doVerdict(){
   G.phase='verdict';G.second=null;
   if(G.verdict==null)return;
   const p=P(G.verdict);p.alive=false;
-  if(p.role==='complainer'){G.winner='solo';G.soloPid=p.pid}
   snd(p.role==='saboteur'?'chimes':'negative_sound',.45);
 }
-function endGame(){G.phase='end';music(false);const w=G.winner;vo(w==='good'?'voWinGood':w==='sab'?'voWinSab':'voWinJester')}
+function endGame(){G.phase='end';music(false);vo(G.winner==='good'?'voWinGood':'voWinSab')}
 
 /* primary action (TV button, keyboard, host phone) */
 function primary(){
@@ -151,13 +170,17 @@ function viewFor(p){
     if(!p.alive){v.view='out';return v}
     if(n.acted[p.pid]){v.view='wait';if(n.smart[p.pid])v.smart=n.smart[p.pid];v.left=alive().filter(x=>!n.acted[x.pid]).length;return v}
     v.view='task';
+    v.notes=[];
+    if(G.promoNew===p.pid)v.notes.push({k:'promoNote',role:p.role});
+    if(G.fedLast&&G.fedLast[p.pid])v.notes.push({k:'fedNote'});
     if(p.role==='saboteur'){v.kind='sab';v.options=opts(x=>x.pid!==p.pid).map(o=>{const q=G.players.find(y=>y.pid===o.pid);if(q&&q.role==='saboteur'){o.off=true;o.sab=true}return o});
       v.partner=Object.keys(n.sab).filter(k=>k!==p.pid).map(k=>({name:P(k).name,target:P(n.sab[k]).name}));}
     else if(p.role==='fixer'){v.kind='fix';v.options=alive().map(x=>({pid:x.pid,name:x.name,apt:x.apt,off:x.pid===G.lastProtect}))}
     else if(p.role==='smart'){v.kind='smart';v.options=opts(x=>x.pid!==p.pid)}
     else if(p.role==='guard'){v.kind='guard';v.options=opts(x=>x.pid!==p.pid).map(o=>{if(o.pid===G.lastWatch){o.off=true;o.gw=true}return o})}
     else if(p.role==='legal'){v.kind='legal';v.used=G.legal;v.options=opts(()=>true);v.self=p.pid}
-    else{v.kind='sus';v.options=opts(x=>x.pid!==p.pid)}
+    else if(p.role==='trainee'&&jobsLeft().length){v.kind='trainee';v.options=opts(x=>x.pid!==p.pid);v.promo=jobsLeft().map(x=>({pid:x.pid,name:x.name,role:x.role,g:x.g}))}
+    else{v.kind='plate';v.options=opts(x=>x.pid!==p.pid)}
     return v;
   }
   if(G.cam&&G.cam.by===p.pid&&p.alive&&(ph==='morning'||ph==='council'||ph==='vote'))v.cam={t:P(G.cam.t).name,who:G.cam.who.map(id=>({name:P(id).name,g:P(id).g}))};
@@ -172,7 +195,7 @@ function viewFor(p){
   }
   if(ph==='end'){
     const team=ROLES[p.role].team;
-    v.won=G.winner==='solo'?p.pid===G.soloPid:(G.winner==='good'?team==='good':team==='sab');
+    v.won=G.winner==='good'?team==='good':team==='sab';
     v.winner=G.winner;return v;
   }
   v.view=p.alive?'screen':'out';return v;
@@ -182,7 +205,7 @@ function pubFor(){
   if(ph==='roles')o.players=G.players.map(x=>Object.assign(b(x),{done:!!x.ready}));
   else if(ph==='night')o.players=alive().map(x=>Object.assign(b(x),{done:!!G.night.acted[x.pid]}));
   else if(ph==='vote')o.players=alive().map(x=>Object.assign(b(x),{done:x.pid in G.votes}));
-  else if(ph==='morning')o.report=G.report.map(r=>{const x=r.pid?P(r.pid):null;return{k:r.k,name:x?x.name:null,g:x?x.g:null,role:x&&!r.plain?x.role:null}});
+  else if(ph==='morning')o.report=G.report.map(r=>{const x=r.pid?P(r.pid):null;return{k:r.k,name:x?x.name:null,g:x?x.g:(r.g||null),role:x&&!r.plain?x.role:null,as:r.as||null}});
   else if(ph==='council'){o.left=G.left;o.timer=UI.cfg.timer;o.paused=G.paused;o.players=alive().map(x=>Object.assign(b(x),{shield:x.pid===G.immune}))}
   else if(ph==='tally'){const top=G.tally.length?G.tally[0].n:0;o.tied=G.tally.filter(r=>r.n===top).length>1;o.rows=G.tally.map(r=>Object.assign(b(P(r.pid)),{n:r.n,top:r.n===top}))}
   else if(ph==='verdict'||ph==='solid'){
@@ -190,8 +213,8 @@ function pubFor(){
     else{const s=G.second?P(G.second.pid):P(G.verdict);o.show=Object.assign(b(s),{role:s.role});if(G.second)o.by=b(P(G.second.by));o.waiting=ph==='solid'}
   }
   else if(ph==='end'){
-    o.winner=G.winner;if(G.soloPid)o.soloP=b(P(G.soloPid));
-    o.cast=G.players.map(x=>Object.assign(b(x),{role:x.role,alive:x.alive}));
+    o.winner=G.winner;
+    o.cast=G.players.map(x=>Object.assign(b(x),{role:x.role,alive:x.alive,promo:!!x.promo}));
     const ids=Object.keys(G.sus);if(ids.length)o.sus=P(ids.sort((a,c)=>G.sus[c]-G.sus[a])[0]).name;
   }
   return o;
@@ -226,14 +249,15 @@ function onMsg(cid,m){
   if(m.t==='act'&&G.phase==='night'&&p.alive&&!G.night.acted[p.pid]){
     const n=G.night,tg_=m.target,tp=tg_!=null?P(tg_):null;
     if(p.role==='saboteur'){if(!tp)return;n.sab[p.pid]=tg_;n.vis.push({by:p.pid,t:tg_,sab:true})}
-    else if(p.role==='fixer'){if(!tp||tg_===G.lastProtect)return;n.protect=tg_;n.vis.push({by:p.pid,t:tg_})}
+    else if(p.role==='fixer'){if(!tp||tg_===G.lastProtect)return;n.protect=tg_;n.protectBy=p.pid;n.vis.push({by:p.pid,t:tg_})}
     else if(p.role==='smart'){if(!tp)return;n.smart[p.pid]={name:tp.name,g:tp.g,sab:tp.role==='saboteur'};n.vis.push({by:p.pid,t:tg_})}
     else if(p.role==='guard'){if(!tp||tp===p||tg_===G.lastWatch)return;n.watch={by:p.pid,t:tg_}}
     else if(p.role==='legal'){
-      if(m.mode==='kill'&&tp&&!G.legal.kill){n.kill=tg_;G.legal.kill=true;n.vis.push({by:p.pid,t:tg_})}
-      else if(m.mode==='save'&&tp&&!G.legal.save){n.writ=tg_;G.legal.save=true;n.vis.push({by:p.pid,t:tg_})}
+      if(m.mode==='kill'&&tp&&!G.legal.kill){n.kill=tg_;G.legal.kill=true;n.legalBy=p.pid;n.vis.push({by:p.pid,t:tg_})}
+      else if(m.mode==='save'&&tp&&!G.legal.save){n.writ=tg_;G.legal.save=true;n.legalBy=p.pid;n.vis.push({by:p.pid,t:tg_})}
     }
-    else if(tp){G.sus[tg_]=(G.sus[tg_]||0)+1}
+    else if(m.mode==='promo'){if(p.role!=='trainee'||!jobsLeft().some(x=>x.pid===tg_))return;n.promo={by:p.pid,from:tg_}}
+    else if(m.mode!=='none'){if(!tp||!tp.alive||tp===p)return;n.plates.push({by:p.pid,t:tg_});n.vis.push({by:p.pid,t:tg_,plate:true})}
     n.acted[p.pid]=true;snd('click_2',.25);update();
     if(allActed())setTimeout(()=>{if(G.phase==='night'&&allActed()){resolveNight();update()}},1500);
     return;
@@ -351,7 +375,7 @@ function morningV(){
   const items=G.report.map((r,i)=>{const p=r.pid?P(r.pid):null;
     return '<div class="rep" style="animation-delay:'+(.4+i*.9)+'s">'+
       (p&&!r.plain?'<img class="rb" src="'+art(p.role,p.g,'bust')+'" alt="">':'')+
-      '<div><p>'+(p?tg(r.k,p.g,{name:esc(p.name)}):t(r.k))+'</p>'+(p&&!r.plain?'<p class="sub">'+tg('was',p.g,{role:'<b style="color:'+teamCol(p.role)+'">'+rn(p.role,p.g)+'</b>'})+'</p>':'')+'</div></div>'}).join('');
+      '<div><p>'+(p?tg(r.k,p.g,{name:esc(p.name)}):r.g?tg(r.k,r.g,{role:r.as?rn(r.as,r.g):''}):t(r.k))+'</p>'+(p&&!r.plain?'<p class="sub">'+tg('was',p.g,{role:'<b style="color:'+teamCol(p.role)+'">'+rn(p.role,p.g)+'</b>'})+'</p>':'')+'</div></div>'}).join('');
   return '<section class="split">'+
     '<div class="pic"><img src="assets/scene/lift-morning.webp" alt=""></div>'+
     '<div class="side">'+bar()+'<div class="head"><h1>'+t('mornTitle')+'</h1></div><div class="report">'+items+'</div><div class="act">'+primaryBtn()+'</div></div></section>';
@@ -391,8 +415,8 @@ function endV(){
   const w=G.winner;let title,lead;
   if(w==='good'){title=t('winGood');lead=t('winGoodLead')}
   else if(w==='sab'){title=t('winSab');lead=t('winSabLead')}
-  else{const cp=P(G.soloPid);title=tg('winSolo',cp.g);lead=tg('winSoloLead',cp.g,{name:esc(cp.name)})}
-  const cast=G.players.map((p,i)=>'<figure class="'+(p.alive?'':'gone')+'" style="animation-delay:'+(.2+i*.06)+'s"><img src="'+art(p.role,p.g,'full')+'" alt=""><figcaption><b>'+esc(p.name)+'</b><span style="color:'+teamCol(p.role)+'">'+rn(p.role,p.g)+'</span></figcaption></figure>').join('');
+  else{title=t('winSab');lead=t('winSabLead')}
+  const cast=G.players.map((p,i)=>'<figure class="'+(p.alive?'':'gone')+'" style="animation-delay:'+(.2+i*.06)+'s"><img src="'+art(p.role,p.g,'full')+'" alt=""><figcaption><b>'+esc(p.name)+'</b><span style="color:'+teamCol(p.role)+'">'+rn(p.role,p.g)+(p.promo?' · '+tg('promoTag',p.g):'')+'</span></figcaption></figure>').join('');
   let sus='';const ids=Object.keys(G.sus);if(ids.length){const top=ids.sort((a,b)=>G.sus[b]-G.sus[a])[0];sus='<p class="sub">'+t('mostSus',{name:esc(P(top).name)})+'</p>'}
   return '<section class="endv '+w+'">'+bar()+'<div class="head"><h1>'+title+'</h1><p>'+lead+'</p>'+sus+'</div><div class="lineup">'+cast+'</div><div class="act">'+primaryBtn()+'</div></section>';
 }
@@ -469,6 +493,6 @@ function boot(){
   });
 }
 if(!EMB)Back.init({root:()=>false,back(){const w=document.querySelector('.sheet-wrap');if(w){w.remove();return}A.exit()}});
-window.__tv={get G(){return G},primary,A};
+window.__tv={get G(){return G},primary,A,onMsg,viewFor,pubFor};
 boot();
 })();

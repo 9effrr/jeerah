@@ -12,12 +12,12 @@ if(!S.pid){S.pid='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(
 const hashCode=()=>(location.hash||'').replace('#','').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 const LINK=hashCode();
 S.code=LINK||store.get('pcode','');
-const teamCol=r=>{const tm=ROLES[r].team;return tm==='sab'?'var(--bad)':tm==='solo'?'var(--solo)':'var(--good)'};
+const teamCol=r=>ROLES[r].team==='sab'?'var(--bad)':'var(--good)';
 function fmt(s){const m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
 function qrSVG(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+c+' '+r+'h1v1h-1z';return '<svg viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><rect x="-2" y="-2" width="'+(n+4)+'" height="'+(n+4)+'" fill="#F1ECE1"/><path d="'+d+'" fill="#1F2A3F"/></svg>'}
 
-const PK=new Set(['guardQ','hold','holdSub','seeFirst','team_solo','fixQ','smartQ','legalQ','legalKillD','legalSaveD','legalNoneD','legalSaveQ','decoyQ','p_joinTitle','p_started','p_nameTaken','p_youHost','p_closeEyes','p_outLead','p_youWon','p_youLost','p_peek','p_leaveAsk','h_new','h_orJoin','h_joinB','h_full']);
+const PK=new Set(['guardQ','hold','holdSub','seeFirst','team_solo','fixQ','smartQ','legalQ','legalKillD','legalSaveD','legalNoneD','legalSaveQ','decoyQ','plateQ','trPromoQ','trPromoD','trPlateD','fedNote','promoNote','p_joinTitle','p_started','p_nameTaken','p_youHost','p_closeEyes','p_outLead','p_youWon','p_youLost','p_peek','p_leaveAsk','h_new','h_orJoin','h_joinB','h_full']);
 function t(k,v){if(S.g==='f'&&PK.has(k)&&T[S.lang][k+'_f']!=null)k=k+'_f';let s=(T[S.lang][k]!=null?T[S.lang][k]:T.ar[k]);if(s==null)s=k;if(v)for(const key in v)s=s.split('{'+key+'}').join(v[key]);return s}
 function tg(k,g,v){return t(g==='f'&&T[S.lang][k+'_f']!=null?k+'_f':k,v)}
 function rn(r,g){return tg('r_'+r,g)}
@@ -153,7 +153,7 @@ function pubV(st){
   const note=me.alive?'':'<p class="small center-t mt16">'+tg('h_out',me.g)+'</p>';
   if(ph==='morning'){
     h='<h1>'+t('mornTitle')+'</h1>'+camCard(st)+(p.report||[]).map((r,i)=>'<div class="rep" style="animation-delay:'+(.2+i*.5)+'s">'+(r.role?'<img src="'+art(r.role,r.g,'face')+'" alt="">':'')+
-      '<div><p>'+(r.name?tg(r.k,r.g,{name:esc(r.name)}):t(r.k))+'</p>'+(r.role?'<p class="small">'+tg('was',r.g,{role:'<b style="color:'+teamCol(r.role)+'">'+rn(r.role,r.g)+'</b>'})+'</p>':'')+'</div></div>').join('');
+      '<div><p>'+(r.name?tg(r.k,r.g,{name:esc(r.name)}):r.g?tg(r.k,r.g,{role:r.as?rn(r.as,r.g):''}):t(r.k))+'</p>'+(r.role?'<p class="small">'+tg('was',r.g,{role:'<b style="color:'+teamCol(r.role)+'">'+rn(r.role,r.g)+'</b>'})+'</p>':'')+'</div></div>').join('');
   }else if(ph==='council'){
     h='<h1>'+t('councilTitle')+'</h1><p class="lead">'+t('councilLead')+'</p>'+camCard(st)+(p.timer?'<div class="stack center mt16">'+clockHTML(left(p))+'</div>':'')+cards(p.players||[]);
   }else if(ph==='tally'){
@@ -189,14 +189,19 @@ function rolesV(st){
   stage.addEventListener('contextmenu',e=>e.preventDefault());
 }
 function bigIcon(svg){return '<span class="bigic">'+svg+'</span>'}
-function me_(st){const me=st.me;return '<div class="me"><span class="face"><img src="'+art(me.role,me.g,'face')+'" alt=""></span><div class="txt"><span class="small">'+esc(me.name)+'</span><b>'+t('youAre',{role:rn(me.role,me.g)})+'</b></div></div>'}
+function me_(st){const me=st.me;return '<div class="me"><span class="face"><img src="'+art(me.role,me.g,'face')+'" alt=""></span><div class="txt"><span class="small">'+esc(me.name)+'</span><b>'+t('youAre',{role:rn(me.role,me.g)})+'</b></div></div>'+
+  (st.notes||[]).map(n=>'<p class="nnote">'+t(n.k,{role:n.role?rn(n.role,me.g):''})+'</p>').join('')}
 function rowsOf(options,selected){
-  return '<div class="list mt16">'+options.map((o,i)=>'<button class="row'+(o.off?' off':'')+(selected===o.pid?' sel':'')+'" data-act="pick" data-id="'+o.pid+'"><span class="fb">'+num(i+1)+'</span><span class="name">'+esc(o.name)+'</span>'+(o.sab?'<span class="sabtag">'+t('sabTag')+'</span>':o.off?'<span class="note">'+t(o.gw?'guardNote':'fixNote')+'</span>':'')+'<span class="tick">'+I.check+'</span></button>').join('')+'</div>';
+  return '<div class="list mt16">'+options.map((o,i)=>'<button class="row'+(o.off?' off':'')+(selected===o.pid?' sel':'')+'" data-act="pick" data-id="'+o.pid+'"><span class="fb">'+num(i+1)+'</span><span class="name">'+esc(o.name)+'</span>'+(o.sab?'<span class="sabtag">'+t('sabTag')+'</span>':o.role?'<span class="note">'+rn(o.role,o.g)+'</span>':o.off?'<span class="note">'+t(o.gw?'guardNote':'fixNote')+'</span>':'')+'<span class="tick">'+I.check+'</span></button>').join('')+'</div>';
 }
 function taskV(st){
   const k=st.kind,me=st.me;
   const theme=k==='vote'||k==='solid'?'day':'night';
   const key='task'+k+st.round+(S.mode||'');
+  if(k==='trainee'&&!S.mode){
+    const m=(mode,a,b)=>'<button class="mode" data-act="mode" data-m="'+mode+'"><span class="txt"><b>'+t(a)+'</b><span>'+t(b)+'</span></span><span class="chev">'+I.chev+'</span></button>';
+    return show(theme,top(st)+me_(st)+'<h2 class="pick-title">'+t('legalQ')+'</h2><div class="modes">'+m('promo','trPromo','trPromoD')+m('plate','trPlate','trPlateD')+m('none','legalNone','legalNoneD')+'</div>',key);
+  }
   if(k==='legal'&&!S.mode){
     const m=(mode,a,b,used)=>'<button class="mode '+(used?'used':'')+'" data-act="mode" data-m="'+mode+'"><span class="txt"><b>'+t(a)+(used?' · '+t('used'):'')+'</b><span>'+t(b)+'</span></span><span class="chev">'+I.chev+'</span></button>';
     return show(theme,top(st)+me_(st)+'<h2 class="pick-title">'+t('legalQ')+'</h2><div class="modes">'+m('kill','legalKill','legalKillD',st.used.kill)+m('save','legalSave','legalSaveD',st.used.save)+m('none','legalNone','legalNoneD',false)+'</div>',key);
@@ -207,7 +212,9 @@ function taskV(st){
   else if(k==='smart')title=t('smartQ');
   else if(k==='guard')title=t('guardQ');
   else if(k==='legal'){title=t(S.mode==='kill'?'legalKillQ':'legalSaveQ');if(S.mode==='kill')opts=opts.filter(o=>o.pid!==st.self);skip='<button class="btn ghost" data-act="mode-back">'+t('back')+'</button>'}
-  else if(k==='sus'){title=t('decoyQ');sub=t('decoySub')}
+  else if(k==='plate'){title=t('plateQ');sub=t('plateSub');skip='<button class="btn ghost" data-act="mode" data-m="none">'+t('plateNo')+'</button>'}
+  else if(k==='trainee'){const back='<button class="btn ghost" data-act="mode-back">'+t('back')+'</button>';
+    if(S.mode==='promo'){title=t('trPromoQ');opts=st.promo||[]}else{title=t('plateQ');sub=t('plateSub')}skip=back}
   else if(k==='vote'){title=t('voteQ');sub=t('hintVote');skip='<button class="btn ghost" data-act="abstain">'+t('abstain')+'</button>'}
   else if(k==='solid'){title=t('solidQ');sub=t('solidKick')}
   if(S.sel&&!opts.some(o=>o.pid===S.sel&&!o.off))S.sel=null;
@@ -235,9 +242,9 @@ function outV(st){
 }
 function endCast(st){
   const p=st.pub;if(!p||!p.cast)return '';
-  let title;if(p.winner==='good')title=t('winGood');else if(p.winner==='sab')title=t('winSab');else title=tg('winSolo',p.soloP?p.soloP.g:'m');
+  const title=t(p.winner==='good'?'winGood':'winSab');
   return '<div class="stack g4 mt16"><h2 class="center-t">'+title+'</h2>'+(p.sus?'<p class="small center-t">'+t('mostSus',{name:esc(p.sus)})+'</p>':'')+'</div><div class="list mt8">'+
-    p.cast.map(c=>'<div class="row'+(c.alive?'':' gone')+'"><span class="face sm"><img src="'+art(c.role,c.g,'face')+'" alt=""></span><span class="name">'+esc(c.name)+'</span><span class="note" style="color:'+teamCol(c.role)+'">'+rn(c.role,c.g)+'</span></div>').join('')+'</div>';
+    p.cast.map(c=>'<div class="row'+(c.alive?'':' gone')+'"><span class="face sm"><img src="'+art(c.role,c.g,'face')+'" alt=""></span><span class="name">'+esc(c.name)+'</span><span class="note" style="color:'+teamCol(c.role)+'">'+rn(c.role,c.g)+(c.promo?' · '+tg('promoTag',c.g):'')+'</span></div>').join('')+'</div>';
 }
 function endV(st){
   const me=st.me;
@@ -266,7 +273,7 @@ function connect(){
 function send(m){if(S.net)S.net.send(m)}
 /* round roles, for whoever hosts from this phone (shared with the hidden host engine) */
 const cfgStore={get(){try{return JSON.parse(localStorage.getItem('jeerah:cfg'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('jeerah:cfg',JSON.stringify(v))}catch(e){}}};
-function getCfg(){const c=Object.assign({sabs:0,timer:180},cfgStore.get());c.roles=Object.assign({smart:true,fixer:true,guard:true,legal:true,solid:true,complainer:true},c.roles||{});return c}
+function getCfg(){const c=Object.assign({sabs:0,timer:180},cfgStore.get());c.roles=Object.assign({smart:true,fixer:true,guard:true,legal:true,solid:true,trainee:true},c.roles||{});delete c.roles.complainer;return c}
 function comp(c){
   const n=Math.max(S.state&&S.state.players?S.state.players.length:0,MIN);
   const auto=n<=6?1:n<=9?2:n<=13?3:4,maxS=Math.max(1,Math.ceil(n/2)-1),sabs=Math.min(maxS,Math.max(1,c.sabs||auto));

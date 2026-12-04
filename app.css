@@ -519,3 +519,6 @@ button.row:active{background:var(--tint)}
 .tile.hs.wide .txt{padding:0;position:static}
 .tile.hs.wide b{position:absolute;top:0;inset-inline-start:0;width:42%;padding:22px 16px 0;text-shadow:0 1px 10px rgba(0,0,0,.55);aspect-ratio:auto}
 .tile.hs.wide p{padding:12px 18px 18px;margin:0}
+
+/* private notes from last night (rice plate, promotion) */
+.nnote{margin:-8px 0 16px;color:var(--gold);font-size:14px;line-height:1.6}

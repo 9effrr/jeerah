@@ -1,4 +1,4 @@
-const APP_VERSION='3.2';
+const APP_VERSION='3.3';
 /* جيرة — Jeerah. Pass-the-phone neighbourhood mystery game. */
 (function(){
 'use strict';
@@ -10,7 +10,7 @@ const store={
 };
 
 /* ---------- text ---------- */
-const {T,ROLES,SPECIALS,ROLE_ORDER,MIN,MAX}=window.JDATA;
+const {T,ROLES,SPECIALS,JOBS,ROLE_ORDER,MIN,MAX}=window.JDATA;
 
 /* ---------- state ---------- */
 const S={
@@ -19,14 +19,15 @@ const S={
   names:store.get('names',[]),
   genders:store.get('genders',[]),
   newG:'m', castG:'m',
-  cfg:Object.assign({sabs:0,timer:180,roles:{smart:true,fixer:true,guard:true,legal:true,solid:true,complainer:true}},store.get('cfg',{})),
+  cfg:Object.assign({sabs:0,timer:180,roles:{smart:true,fixer:true,guard:true,legal:true,solid:true,trainee:true}},store.get('cfg',{})),
   game:null, cur:null, timer:null
 };
 if(S.cfg.roles.guard===undefined)S.cfg.roles.guard=true;
+if(S.cfg.roles.trainee===undefined){S.cfg.roles.trainee=true;delete S.cfg.roles.complainer}
 
 const app=document.getElementById('app'), screen=document.getElementById('screen');
 
-const PK=new Set(['guardQ','hold','holdSub','seeFirst','team_solo','fixQ','smartQ','legalQ','legalKillD','legalSaveD','legalNoneD','legalSaveQ','decoyQ','p_joinTitle','p_started','p_nameTaken','p_youHost','p_closeEyes','p_outLead','p_youWon','p_youLost','p_peek','p_leaveAsk','h_new','h_orJoin','h_joinB','h_full']);
+const PK=new Set(['guardQ','hold','holdSub','seeFirst','team_solo','fixQ','smartQ','legalQ','legalKillD','legalSaveD','legalNoneD','legalSaveQ','decoyQ','plateQ','trPromoQ','trPromoD','trPlateD','fedNote','promoNote','p_joinTitle','p_started','p_nameTaken','p_youHost','p_closeEyes','p_outLead','p_youWon','p_youLost','p_peek','p_leaveAsk','h_new','h_orJoin','h_joinB','h_full']);
 function t(k,v){if(S.cg==='f'&&PK.has(k)&&T[S.lang][k+'_f']!=null)k=k+'_f';let s=(T[S.lang][k]!=null?T[S.lang][k]:T.ar[k])||k;if(v)for(const key in v)s=s.split('{'+key+'}').join(v[key]);return s}
 function cnt(k,n){const f=t(k).split('|');if(f.length===1)return f[0].split('{n}').join(num(n));
   let s;if(f.length===2)s=n===1?f[0]:f[1];else s=n===1?f[0]:n===2?f[1]:(n%100>=3&&n%100<=10)?f[2]:f[3];return s.split('{n}').join(num(n))}
@@ -279,7 +280,8 @@ function newGame(){
     phase:'deal',round:1,
     players:S.names.map((name,i)=>({id:i,name,g:gOf(i),apt:apt(i),role:pool[i],alive:true})),
     legal:{kill:false,save:false},lastProtect:null,lastWatch:null,cam:null,immune:null,
-    night:null,votes:null,sus:{},winner:null,soloName:null
+    fedLast:{},promoNew:null,promoReveal:null,
+    night:null,votes:null,sus:{},winner:null
   };
   dealTurn(0);
 }
@@ -342,7 +344,7 @@ function reveal(p,i){
 /* ---------- night ---------- */
 function evening(){
   const g=S.game;g.phase='night';g.immune=null;
-  g.night={order:alive().map(p=>p.id),sabVotes:[],protect:null,kill:null,writ:null,watch:null,vis:[]};g.cam=null;
+  g.night={order:alive().map(p=>p.id),sabVotes:[],sabBy:[],protect:null,protectBy:null,kill:null,writ:null,legalBy:null,watch:null,vis:[],plates:[],promo:null};g.cam=null;
   show('night',
     '<div class="scene dark">'+topbar()+'<img src="assets/scene/lift-night.webp" alt=""></div>'+
     '<div class="after-scene stack g12"><h1>'+t('eveTitle')+'</h1><p class="lead">'+t('eveLead')+'</p></div>'+
@@ -356,7 +358,20 @@ function nightTurn(i){
   doors(p,'hintNight',()=>view(()=>nightAct(p,i)));
 }
 function me(p){
-  return '<div class="me">'+face(p.role,p.g)+'<div class="txt"><span class="small">'+esc(p.name)+'</span><b>'+t('youAre',{role:rn(p.role,p.g)})+'</b></div></div>';
+  return '<div class="me">'+face(p.role,p.g)+'<div class="txt"><span class="small">'+esc(p.name)+'</span><b>'+t('youAre',{role:rn(p.role,p.g)})+'</b></div></div>'+notes(p);
+}
+/* private notes from last night, shown on the player's next night turn */
+function notes(p){
+  const g=S.game;if(!g||g.phase!=='night')return '';
+  let h='';
+  if(g.promoNew===p.id)h+='<p class="nnote">'+tg('promoNote',p.g,{role:rn(p.role,p.g)})+'</p>';
+  if(g.fedLast[p.id])h+='<p class="nnote">'+tg('fedNote',p.g)+'</p>';
+  return h;
+}
+/* departed neighbours whose job the trainee can take */
+function jobsLeft(){
+  const g=S.game;
+  return g.players.filter(x=>!x.alive&&JOBS.indexOf(x.role)>=0&&!(x.role==='legal'&&g.legal.kill&&g.legal.save));
 }
 function mateTiles(list,bare){
   return '<span class="mates">'+(bare?'':'<span class="mk">'+t('sabMates')+'</span>')+'<span class="mt">'+list.map(x=>'<span class="mtile"><span class="av '+x.g+'">'+esc(x.name.slice(0,1))+'</span>'+esc(x.name)+'</span>').join('')+'</span></span>';
@@ -382,11 +397,11 @@ function nightAct(p,i){
   if(p.role==='saboteur'){
     const last=n.sabVotes.length?P(n.sabVotes[n.sabVotes.length-1]):null;
     picker({theme:'night',head:me(p),title:t('sabQ'),sub:last?t('sabTeam',{name:esc(last.name)}):'',
-      options:alive().filter(x=>x.id!==p.id).map(x=>({id:x.id,name:x.name,apt:x.apt,off:x.role==='saboteur',note:x.role==='saboteur'?sabTag():''})),onConfirm:id=>{n.sabVotes.push(id);n.vis.push({by:p.id,t:id,sab:true});next()}});
+      options:alive().filter(x=>x.id!==p.id).map(x=>({id:x.id,name:x.name,apt:x.apt,off:x.role==='saboteur',note:x.role==='saboteur'?sabTag():''})),onConfirm:id=>{n.sabVotes.push(id);n.sabBy.push(p.id);n.vis.push({by:p.id,t:id,sab:true});next()}});
   }else if(p.role==='fixer'){
     picker({theme:'night',head:me(p),title:t('fixQ'),
       options:alive().map(x=>({id:x.id,name:x.name,apt:x.apt,off:x.id===g.lastProtect,note:x.id===g.lastProtect?t('fixNote'):''})),
-      onConfirm:id=>{n.protect=id;n.vis.push({by:p.id,t:id});next()}});
+      onConfirm:id=>{n.protect=id;n.protectBy=p.id;n.vis.push({by:p.id,t:id});next()}});
   }else if(p.role==='smart'){
     picker({theme:'night',head:me(p),title:t('smartQ'),options:opts(x=>x.id!==p.id),
       onConfirm:id=>{n.vis.push({by:p.id,t:id});view(()=>smartResult(P(id),next))}});
@@ -396,10 +411,30 @@ function nightAct(p,i){
       onConfirm:id=>{n.watch={by:p.id,t:id};next()}});
   }else if(p.role==='legal'){
     legalMenu(p,next);
+  }else if(p.role==='trainee'&&jobsLeft().length){
+    traineeMenu(p,next);
   }else{
-    picker({theme:'night',head:me(p),title:t('decoyQ'),sub:t('decoySub'),options:opts(x=>x.id!==p.id),
-      onConfirm:id=>{g.sus[id]=(g.sus[id]||0)+1;next()}});
+    platePick(p,next);
   }
+}
+function platePick(p,next,back){
+  const n=S.game.night;
+  picker({theme:'night',head:me(p),title:t('plateQ'),sub:t('plateSub'),options:opts(x=>x.id!==p.id),
+    skip:back?t('back'):t('plateNo'),onSkip:back||next,
+    onConfirm:id=>{n.plates.push({by:p.id,t:id});n.vis.push({by:p.id,t:id,plate:true});next()}});
+}
+function traineeMenu(p,next){
+  S.cg=p.g;S.trCtx={p,next};
+  const m=(act,a,b)=>'<button class="mode" data-act="'+act+'"><span class="txt"><b>'+t(a)+'</b><span>'+t(b)+'</span></span><span class="chev">'+I.chev+'</span></button>';
+  show('night',topbar()+me(p)+'<h2 class="pick-title">'+t('legalQ')+'</h2>'+
+    '<div class="modes">'+m('tr-promo','trPromo','trPromoD')+m('tr-plate','trPlate','trPlateD')+m('tr-none','legalNone','legalNoneD')+'</div>');
+}
+function promoPick(){
+  const g=S.game,{p,next}=S.trCtx;
+  picker({theme:'night',head:me(p),title:t('trPromoQ'),
+    options:jobsLeft().map(x=>({id:x.id,name:x.name,note:rn(x.role,x.g)})),skip:t('back'),
+    onSkip:()=>view(()=>traineeMenu(p,next)),
+    onConfirm:id=>{g.night.promo={by:p.id,from:id};next()}});
 }
 function smartResult(target,next){
   const sab=target.role==='saboteur';
@@ -422,7 +457,7 @@ function legalPick(kind){
   picker({theme:'night',head:me(p),title:t(kind==='kill'?'legalKillQ':'legalSaveQ'),
     options:opts(x=>kind==='save'||x.id!==p.id),skip:t('back'),
     onSkip:()=>view(()=>legalMenu(p,next)),
-    onConfirm:id=>{if(kind==='kill'){g.night.kill=id;g.legal.kill=true}else{g.night.writ=id;g.legal.save=true}g.night.vis.push({by:p.id,t:id});next()}});
+    onConfirm:id=>{if(kind==='kill'){g.night.kill=id;g.legal.kill=true}else{g.night.writ=id;g.legal.save=true}g.night.legalBy=p.id;g.night.vis.push({by:p.id,t:id});next()}});
 }
 function sabTarget(votes){
   if(!votes.length)return null;
@@ -443,7 +478,16 @@ function camCard(c,pub){
 }
 function resolveNight(){
   const g=S.game,n=g.night,rep=[];
-  const target=sabTarget(n.sabVotes);
+  /* rice plates: whoever eats one sleeps and their night task fails (the Sharp has already asked around) */
+  const fed={};n.plates.forEach(x=>{fed[x.t]=true});
+  if(n.protectBy!=null&&fed[n.protectBy])n.protect=null;
+  if(n.watch&&fed[n.watch.by])n.watch=null;
+  if(n.legalBy!=null&&fed[n.legalBy]){if(n.kill!=null){g.legal.kill=false;n.kill=null}if(n.writ!=null){g.legal.save=false;n.writ=null}}
+  if(n.promo&&fed[n.promo.by])n.promo=null;
+  n.vis=n.vis.filter(x=>x.plate||!fed[x.by]||P(x.by).role==='smart');
+  g.fedLast={};Object.keys(fed).forEach(id=>{if(P(+id).role!=='smart')g.fedLast[id]=true});
+  g.promoNew=null;
+  const target=sabTarget(n.sabVotes.filter((_,k)=>!fed[n.sabBy[k]]));
   g.lastProtect=n.protect;
   g.lastWatch=n.watch?n.watch.t:null;
   g.cam=n.watch?{by:n.watch.by,t:n.watch.t,who:camWho(n.vis,n.watch)}:null;
@@ -453,6 +497,13 @@ function resolveNight(){
     else{P(target).alive=false;rep.unshift({k:'mornHit',p:P(target)})}
   }
   if(n.writ!=null&&P(n.writ).alive){g.immune=n.writ;rep.push({k:'mornWrit',p:P(n.writ),plain:true})}
+  /* the trainee's promotion: announced now, the new job the morning after */
+  if(g.promoReveal){const r=g.promoReveal,tp=P(r.id);if(tp.alive)rep.push({k:'mornPromoAs',g:tp.g,as:r.role});g.promoReveal=null}
+  if(n.promo&&P(n.promo.by).alive){
+    const tp=P(n.promo.by),from=P(n.promo.from);
+    tp.role=from.role;tp.promo=true;g.promoNew=tp.id;g.promoReveal={id:tp.id,role:from.role};
+    rep.push({k:'mornPromo',g:tp.g});
+  }
   if(!rep.length)rep.push({k:'mornQuiet'});
   g.report=rep;g.phase='day';
   music(false);
@@ -461,7 +512,7 @@ function resolveNight(){
 function morning(){
   const g=S.game;
   const items=g.report.map((r,i)=>'<div class="item" style="animation-delay:'+(0.25+i*0.5)+'s"><p>'+
-    (r.p?tg(r.k,r.p.g,{name:esc(r.p.name)}):t(r.k))+'</p>'+(r.p&&!r.plain?'<p class="small">'+tg('was',r.p.g,{role:rn(r.p.role,r.p.g)})+'</p>':'')+'</div>').join('');
+    (r.p?tg(r.k,r.p.g,{name:esc(r.p.name)}):r.g?tg(r.k,r.g,{role:r.as?rn(r.as,r.g):''}):t(r.k))+'</p>'+(r.p&&!r.plain?'<p class="small">'+tg('was',r.p.g,{role:rn(r.p.role,r.p.g)})+'</p>':'')+'</div>').join('');
   const w=checkWin();
   show('day',
     '<div class="scene">'+topbar()+'<img src="assets/scene/lift-morning.webp" alt="" style="object-position:50% 80%"></div>'+
@@ -529,8 +580,7 @@ function verdict(){
   }
   const p=P(g.verdict);p.alive=false;
   let act='next-night',label='toNight';
-  if(p.role==='complainer'){g.winner='solo';g.soloName=p.name;act='end';label='cont'}
-  else if(p.role==='solid'&&alive().length>0){act='solid';label='cont'}
+  if(p.role==='solid'&&alive().length>0){act='solid';label='cont'}
   else if(checkWin()){act='end';label='cont'}
   outScreen(p,act,label);
   snd(p.role==='saboteur'?'chimes':'negative_sound',0.45);
@@ -572,9 +622,9 @@ function end(){
     hero='<div class="line">'+['fixer','resident','smart'].map(r=>'<img src="'+art(r,'m','full')+'" alt="">').join('')+'</div>'}
   else if(w==='sab'){theme='night';title=t('winSab');lead=t('winSabLead');
     hero='<div class="line twins">'+['saboteur-twin1','saboteur','saboteur-twin2'].map(n=>'<img src="assets/ch/'+n+'-full.webp" alt="">').join('')+'</div>'}
-  else{const cp=g.players.find(p=>p.role==='complainer');theme='day';title=tg('winSolo',cp.g);lead=tg('winSoloLead',cp.g,{name:esc(g.soloName)});hero='<img class="bust" src="'+art('complainer',cp.g,'bust')+'" alt="">'}
+  else{theme='night';title=t('winSab');lead=t('winSabLead');hero=''}
   const col=r=>{const tm=ROLES[r].team;return 'var(--'+(tm==='sab'?'bad':tm==='solo'?'solo':'good')+')'};
-  const roster=g.players.map(p=>'<div class="r '+(p.alive?'':'out')+'">'+face(p.role,p.g)+'<div class="txt"><b>'+esc(p.name)+'</b><span style="color:'+col(p.role)+'">'+rn(p.role,p.g)+'</span></div>'+
+  const roster=g.players.map(p=>'<div class="r '+(p.alive?'':'out')+'">'+face(p.role,p.g)+'<div class="txt"><b>'+esc(p.name)+'</b><span style="color:'+col(p.role)+'">'+rn(p.role,p.g)+(p.promo?' · '+tg('promoTag',p.g):'')+'</span></div>'+
     '<span class="st">'+tg(p.alive?'alive':'out',p.g)+'</span></div>').join('');
   let sus='';const ids=Object.keys(g.sus);
   if(ids.length){const top=ids.sort((a,b)=>g.sus[b]-g.sus[a])[0];sus='<p class="small mt16">'+t('mostSus',{name:esc(P(+top).name)})+'</p>'}
@@ -629,6 +679,9 @@ const A={
   'legal-kill':()=>legalPick('kill'),
   'legal-save':()=>legalPick('save'),
   'legal-none':()=>S.legalCtx.next(),
+  'tr-promo':()=>promoPick(),
+  'tr-plate':()=>{const {p,next}=S.trCtx;platePick(p,next,()=>view(()=>traineeMenu(p,next)))},
+  'tr-none':()=>S.trCtx.next(),
   'council':()=>{stopVo();view(council)},
   'pause':()=>{const g=S.game;g.paused=!g.paused;document.getElementById('pauseb').textContent=t(g.paused?'resume':'pause')},
   'plus30':()=>{const g=S.game;g.left+=30;setClock(g.left);
@@ -657,5 +710,5 @@ Back.init({
   }
 });
 if(/[?&]m=1/.test(location.search)){history.replaceState(null,'',location.pathname);view(enterV)}else view(home);
-window.__jeerah={S,A,P,alive,view,reveal,end,nightAct,resolveNight,voteTurn};
+window.__jeerah={S,A,P,alive,view,reveal,end,nightAct,resolveNight,voteTurn,morning};
 })();
