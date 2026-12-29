@@ -1,4 +1,4 @@
-const APP_VERSION='3.3';
+const APP_VERSION='3.4';
 /* جيرة — Jeerah. Pass-the-phone neighbourhood mystery game. */
 (function(){
 'use strict';
